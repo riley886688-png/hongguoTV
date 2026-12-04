@@ -21,15 +21,15 @@ android {
     namespace = "com.hongguotv.nativeapp"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.hongguotv.nativeapp"
+        applicationId = "com.hongguotv.nativeapp.tcl85m"
         testInstrumentationRunner = "com.hongguotv.nativeapp.LivePlaybackInstrumentation"
-        manifestPlaceholders["appLabel"] = "hongguoTV"
+        manifestPlaceholders["appLabel"] = "红果TV-TCL"
         minSdk = 21
         if (!legacyAudio) minSdk = 23
         buildConfigField("boolean", "LEGACY_AUDIO", legacyAudio.toString())
         targetSdk = 36
         versionCode = System.getenv("HONGGUOTV_VERSION_CODE")?.toInt() ?: 51
-        versionName = System.getenv("HONGGUOTV_VERSION_NAME") ?: "0.16.30"
+        versionName = System.getenv("HONGGUOTV_VERSION_NAME") ?: "0.16.30-tcl85m"
     }
     // Publish explicit ARM installer choices plus a universal updater fallback.
     splits {
@@ -67,7 +67,8 @@ android {
             manifestPlaceholders["appLabel"] = "hongguoTV"
         }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("delivery")
+            val hasDeliverySigning = signingValue("HONGGUOTV_KEYSTORE", "storeFile") != null
+            signingConfig = signingConfigs.getByName(if (hasDeliverySigning) "delivery" else "debug")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

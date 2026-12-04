@@ -79,8 +79,14 @@ internal object PlaybackModels {
                 val dimensions=if(width>0 && height>0) minOf(width,height).toString() else ""
                 val quality=ContentRepository.qualityNumber(entry.str("quality_desc").ifEmpty { meta?.str("definition").orEmpty() }.ifEmpty { dimensions.ifEmpty { entry.str("height").ifEmpty { entry.str("vheight").ifEmpty { entry.str("quality").ifEmpty { name } } } } })
                 val label = entry.str("codec_type").ifEmpty { meta?.str("codec_type").orEmpty() }.lowercase()
+                val bitrate = listOf(
+                    entry.optLong("real_bitrate", 0L),
+                    entry.optLong("bitrate", 0L),
+                    meta?.optLong("real_bitrate", 0L) ?: 0L,
+                    meta?.optLong("bitrate", 0L) ?: 0L,
+                ).firstOrNull { it > 0L } ?: 0L
                 Rendition(quality, label, width.takeIf { it > 0 }, height.takeIf { it > 0 }, resolved, key,
-                    backup?.takeUnless { it == resolved })
+                    backup?.takeUnless { it == resolved }, bitrate)
             }.getOrNull()
         }
     }

@@ -50,7 +50,7 @@ internal fun supportsCompatibleHevc(codec: MediaCodecInfo, format: Format, mode:
     if (profile.first != CodecProfileLevel.HEVCProfileMain ||
         profile.second != CodecProfileLevel.HEVCMainTierLevel62 ||
         minOf(format.width, format.height) !in 1..1080 || maxOf(format.width, format.height) > 1920 ||
-        format.frameRate > 30f) return false
+        format.frameRate > 60f) return false
     // Missing frame rate is not permission to skip the device's rate limit.
     return supportsHevcWithoutLevel(codec,
         if (format.frameRate <= 0) format.buildUpon().setFrameRate(30f).build() else format)

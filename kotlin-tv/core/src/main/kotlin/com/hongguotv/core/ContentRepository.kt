@@ -117,6 +117,7 @@ data class Rendition(
     val url: String,
     val key: ByteArray?,
     val backupUrl: String? = null,
+    val bitrate: Long = 0L,
 ) {
     fun toStreamInfo() = StreamInfo(url, key, if (quality > 0) "${quality}P" else "自动", backupUrl)
 }
@@ -126,10 +127,12 @@ data class Rendition(
  * decoders at 1920x1088 with width/height checked independently, rejecting portrait sizes.
  */
 class StreamLadder(val renditions: List<Rendition>) {
-    // Ascending order: a greater element is the better tier (higher quality, h264 over others).
+    // Ascending order: higher quality -> higher bitrate -> HEVC/bytevc1 over AVC (MT9655 HW decode).
     // maxWithOrNull picks the best tier; minWithOrNull yields the closest-below fallback.
     private val better =
-        compareBy<Rendition> { it.quality }.thenBy { if (it.codec in AVC_LABELS) 1 else 0 }
+        compareBy<Rendition> { it.quality }
+            .thenBy { it.bitrate }
+            .thenBy { if (it.codec in HEVC_LABELS) 1 else 0 }
 
     fun select(maxQuality: Int, supported: (Rendition) -> Boolean = { true }): Rendition? {
         val pool = renditions.filter(supported).ifEmpty { renditions }
@@ -149,6 +152,7 @@ class StreamLadder(val renditions: List<Rendition>) {
 
     companion object {
         private val AVC_LABELS = setOf("h264", "avc", "avc1", "avc3")
+        private val HEVC_LABELS = setOf("h265", "hevc", "hvc1", "hev1", "bytevc1", "bvc1")
     }
 }
 

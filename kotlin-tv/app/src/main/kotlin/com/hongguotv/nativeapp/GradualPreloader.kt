@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 /** UI-thread owned queue: one bounded request at a time, yielding immediately to input. */
 internal class GradualPreloader(private val allowed: () -> Boolean,
-    private val initialDelay: Long = 8000, private val gap: Long = 2500) : Closeable {
+    private val initialDelay: Long = 2000, private val gap: Long = 500) : Closeable {
     private data class Task(val key: String, val action: () -> Unit, var attempts: Int = 0)
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { runnable ->

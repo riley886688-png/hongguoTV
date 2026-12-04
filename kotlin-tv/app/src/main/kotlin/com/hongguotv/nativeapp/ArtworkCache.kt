@@ -42,7 +42,7 @@ class ArtworkCache(private val directory: File) {
             var size = 0L
             files.forEachIndexed { index, f ->
                 size += f.length()
-                if (size > 24 * 1024 * 1024 || index >= 100) f.delete()
+                if (size > 256L * 1024 * 1024 || index >= 500) f.delete()
             }
         }
     }

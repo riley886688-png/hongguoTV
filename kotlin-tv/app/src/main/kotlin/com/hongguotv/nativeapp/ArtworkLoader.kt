@@ -73,7 +73,7 @@ class ArtworkLoader(context: Context) {
     private val lowRam =
         (context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice ==
             true
-    private val cacheBytes = (if (lowRam) 4 else 8) * 1024 * 1024
+    private val cacheBytes = (if (lowRam) 8 else 32) * 1024 * 1024
     private val cache =
         object : LruCache<Key, Bitmap>(cacheBytes) {
             override fun sizeOf(key: Key, value: Bitmap) = value.allocationByteCount
@@ -88,7 +88,7 @@ class ArtworkLoader(context: Context) {
             .callTimeout(12, TimeUnit.SECONDS)
             .build()
     private val workers =
-        Executors.newFixedThreadPool(if (lowRam) 1 else 2) { runnable ->
+        Executors.newFixedThreadPool(if (lowRam) 2 else 4) { runnable ->
             Thread(runnable, "hongguotv-artwork").apply { priority = Thread.NORM_PRIORITY - 1 }
         }
     private val signal = Object()

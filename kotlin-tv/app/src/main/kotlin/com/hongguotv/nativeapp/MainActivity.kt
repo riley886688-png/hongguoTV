@@ -3902,17 +3902,16 @@ class MainActivity : Activity() {
     private fun ensurePlayer(): ExoPlayer =
         player
             ?: run {
-                // Older TVs recover poorly from starvation. Read ahead while bandwidth is
-                // available, with the same startup thresholds and allocator byte target.
+                // Tuned for TCL 85M Ultra (MT9655, 3GB RAM): deeper buffer & 8s next-episode preload.
                 val load =
                     DefaultLoadControl.Builder()
                         .setBufferDurationsMs(
-                            if (Build.VERSION.SDK_INT <= 22) 50_000 else 15_000,
-                            if (Build.VERSION.SDK_INT <= 22) 60_000 else 30_000,
+                            if (Build.VERSION.SDK_INT <= 22) 50_000 else 30_000,
+                            if (Build.VERSION.SDK_INT <= 22) 60_000 else 60_000,
                             1000,
                             2000,
                         )
-                        .setTargetBufferBytes(12 * 1024 * 1024)
+                        .setTargetBufferBytes(32 * 1024 * 1024)
                         .build()
                 val diagnostics = PlaybackDiagnostics("player")
                 val renderers = playbackRenderers(this, diagnostics) { decoderMode(detail?.episodes?.getOrNull(episodeIndex)) }
@@ -3923,7 +3922,7 @@ class MainActivity : Activity() {
                     player = it
                     playerDiagnostics = diagnostics
                     // Buffer the start of the queued episode once current media loading settles.
-                    it.preloadConfiguration = ExoPlayer.PreloadConfiguration(2_000_000L)
+                    it.preloadConfiguration = ExoPlayer.PreloadConfiguration(8_000_000L)
                     it.addListener(bufferingIndicator)
                     playerView?.player = it
                     it.setAudioAttributes(
